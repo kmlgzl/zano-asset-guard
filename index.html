@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zano Asset Guard — Confidential Asset &amp; Ionic Swap Security Scanner</title>
+  <style>
+    :root {
+      --bg-base: #060a12;
+      --bg-card: #0d1424;
+      --bg-input: #080d18;
+      --border: #1e293b;
+      --border-focus: #00e5ff;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --cyan: #00e5ff;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --blue: #3b82f6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #101c36 0%, var(--bg-base) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 24px 16px 72px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 229, 255, 0.08);
+      border: 1px solid rgba(0, 229, 255, 0.28);
+      color: var(--cyan);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    h1 {
+      font-size: clamp(25px, 4vw, 35px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 14.5px;
+      max-width: 690px;
+      margin: 0 auto 16px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--cyan);
+      color: #fff;
+      background: rgba(0, 229, 255, 0.1);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 840px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    label span {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--border-focus);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .verdict-box {
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+    }
+
+    .verdict-safe {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .verdict-warn {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .verdict-danger {
+      border-color: rgba(244, 63, 94, 0.5);
+      background: rgba(244, 63, 94, 0.1);
+    }
+
+    .verdict-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .verdict-badge {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .check-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+    }
+
+    .tag-ok { color: var(--emerald); font-weight: 700; }
+    .tag-warn { color: var(--amber); font-weight: 700; }
+    .tag-bad { color: var(--rose); font-weight: 700; }
+
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:active { transform: scale(0.99); }
+
+    .triage-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .triage-grid { grid-template-columns: 1fr; }
+    }
+
+    .triage-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+    }
+
+    .triage-card h4 {
+      color: var(--cyan);
+      font-size: 13.5px;
+      margin-bottom: 6px;
+    }
+
+    .triage-card p {
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .compare-table th, .compare-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .compare-table th {
+      color: var(--text-muted);
+      font-size: 11.5px;
+      text-transform: uppercase;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 26px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    /* Fixed Bottom-Right Creator Badge */
+    .creator-badge {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(13, 20, 36, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      color: #f1f5f9;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      transition: all 0.18s ease;
+    }
+
+    .creator-badge:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="pill"><span class="pill-dot"></span> Zano Confidential Asset &amp; Ionic Swap Security</div>
+      <h1>Zano Asset Guard</h1>
+      <p class="subtitle">
+        Verify 64-character Confidential Asset IDs, detect lookalike ticker spoofing before Ionic Swaps, and inspect unknown tokens arriving in your Zano wallet.
+      </p>
+      <div class="presets">
+        <button class="preset-btn" onclick="loadSample('zano')">Test: Native ZANO</button>
+        <button class="preset-btn" onclick="loadSample('fusd')">Test: Official fUSD</button>
+        <button class="preset-btn" onclick="loadSample('spoof')">Test: Fake Ticker Spoof (fUSÐ)</button>
+        <button class="preset-btn" onclick="loadSample('unknown')">Test: Unlisted CA</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: INPUTS -->
+      <div class="card">
+        <div class="card-header">
+          <span>Asset &amp; Swap Inspection</span>
+          <span style="font-size:12px; color:var(--cyan);">Client-Side Audit</span>
+        </div>
+
+        <div class="field">
+          <label>64-Char Hex Asset ID <span>Unique on-chain identifier</span></label>
+          <input
+            id="assetIdInput"
+            type="text"
+            maxlength="64"
+            value="86143388bd056a8f0bab669f78f14873fac8e2dd8d57898cdb725a2d5e2e4f8f"
+            oninput="inspectAsset()"
+          />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Claimed Ticker <span>e.g. fUSD</span></label>
+            <input id="tickerInput" type="text" value="fUSD" oninput="inspectAsset()" />
+          </div>
+          <div class="field">
+            <label>Claimed Asset Name</label>
+            <input id="nameInput" type="text" value="Freedom Dollar" oninput="inspectAsset()" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Context / Source</label>
+          <select id="contextSelect" onchange="inspectAsset()">
+            <option value="swap" selected>Incoming Ionic Swap / OTC Offer</option>
+            <option value="wallet">Appeared in Wallet / Whitelist Prompt</option>
+            <option value="explorer">Verifying Explorer Descriptor</option>
+          </select>
+        </div>
+
+        <div class="triage-grid">
+          <div class="triage-card">
+            <h4>No Drain Contracts</h4>
+            <p>Unlike MetaMask/EVM, Zano has no malicious <code>approve()</code> smart contracts that can drain your ZANO when moving a CA.</p>
+          </div>
+          <div class="triage-card">
+            <h4>ID Over Ticker</h4>
+            <p>Anyone can deploy a Confidential Asset named "fUSD". Only the 64-char Asset ID proves authenticity.</p>
+          </div>
+          <div class="triage-card">
+            <h4>Whitelist Shield</h4>
+            <p>Never manually whitelist an unsolicited Asset ID unless verified against official project docs.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: AUDIT REPORT -->
+      <div class="card">
+        <div class="card-header">
+          <span>Security &amp; Spoofing Report</span>
+          <span id="idLenBadge" style="font-size:12px; color:var(--text-muted);">64 / 64 hex</span>
+        </div>
+
+        <div id="verdictBox" class="verdict-box verdict-safe">
+          <div class="verdict-top">
+            <span id="verdictTitle" class="verdict-badge" style="color:var(--emerald);">VERIFIED OFFICIAL ASSET</span>
+            <span id="riskScore" style="font-size:12px; font-weight:700;">Risk: Low</span>
+          </div>
+          <p id="verdictDesc" style="font-size:13px; color:#e2e8f0;"></p>
+        </div>
+
+        <div class="check-list">
+          <div class="check-item">
+            <span>Hex Format &amp; 256-bit Entropy</span>
+            <span id="chkHex" class="tag-ok">PASS (64 hex chars)</span>
+          </div>
+          <div class="check-item">
+            <span>Known Zano Registry Match</span>
+            <span id="chkReg" class="tag-ok">MATCHED</span>
+          </div>
+          <div class="check-item">
+            <span>Ticker Homograph / Spoofing Check</span>
+            <span id="chkSpoof" class="tag-ok">CLEAN ASCII</span>
+          </div>
+          <div class="check-item">
+            <span>Smart Contract Drain Risk</span>
+            <span class="tag-ok">NONE (Native Zano CA)</span>
+          </div>
+        </div>
+
+        <button id="copyAuditBtn" class="btn" onclick="copyReport()">
+          Copy Verification Summary
+        </button>
+      </div>
+    </div>
+
+    <!-- COMPARISON TABLE -->
+    <div class="card">
+      <div class="card-header">
+        <span>Why Zano Asset Security Differs from MetaMask / EVM</span>
+        <span style="font-size:12px; color:var(--text-muted);">Architecture Reference</span>
+      </div>
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Attack Vector</th>
+            <th>MetaMask / EVM Chains</th>
+            <th>Zano Confidential Assets</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Unsolicited Spam Airdrops</strong></td>
+            <td>Common — public addresses are scraped for dust/scam drops.</td>
+            <td>Mitigated — Stealth Addresses hide wallet balances and block mass scraping.</td>
+          </tr>
+          <tr>
+            <td><strong>Wallet Drain via Token Swap</strong></td>
+            <td>High risk — malicious ERC-20 <code>approve()</code> drains funds.</td>
+            <td>Impossible — Zano CAs are native protocol assets with zero smart-contract hooks.</td>
+          </tr>
+          <tr>
+            <td><strong>Primary Real Threat</strong></td>
+            <td>Phishing signatures &amp; malicious approvals.</td>
+            <td><strong>Ticker Spoofing in OTC / Ionic Swaps</strong> (fake ticker paired with wrong Asset ID).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      Open-Source Confidential Asset Security Utility for the Zano Ecosystem &bull; 100% Client-Side &bull; MIT License
+    </footer>
+  </div>
+
+  <!-- Fixed Bottom-Right X Profile Link -->
+  <a class="creator-badge" href="https://x.com/kml_gzl" target="_blank" rel="noopener noreferrer">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+    </svg>
+    Built by @kml_gzl
+  </a>
+
+  <script>
+    const KNOWN_ASSETS = {
+      "0000000000000000000000000000000000000000000000000000000000000000": {
+        ticker: "ZANO",
+        name: "Zano Native Coin",
+        note: "Native privacy coin securing the Zarcanum PoS / PoW hybrid network."
+      },
+      "86143388bd056a8f0bab669f78f14873fac8e2dd8d57898cdb725a2d5e2e4f8f": {
+        ticker: "fUSD",
+        name: "Freedom Dollar",
+        note: "Official decentralized privacy-preserving stablecoin on Zano."
+      }
+    };
+
+    const PROTECTED_TICKERS = ["ZANO", "FUSD", "WBTC", "WETH", "USDT", "USDC"];
+
+    function loadSample(type) {
+      if (type === "zano") {
+        document.getElementById("assetIdInput").value = "0000000000000000000000000000000000000000000000000000000000000000";
+        document.getElementById("tickerInput").value = "ZANO";
+        document.getElementById("nameInput").value = "Zano Native Coin";
+      } else if (type === "fusd") {
+        document.getElementById("assetIdInput").value = "86143388bd056a8f0bab669f78f14873fac8e2dd8d57898cdb725a2d5e2e4f8f";
+        document.getElementById("tickerInput").value = "fUSD";
+        document.getElementById("nameInput").value = "Freedom Dollar";
+      } else if (type === "spoof") {
+        document.getElementById("assetIdInput").value = "9f8e7d6c5b4a392817161514131211109f8e7d6c5b4a39281716151413121110";
+        document.getElementById("tickerInput").value = "fUSÐ";
+        document.getElementById("nameInput").value = "Freedom Dollar Official";
+      } else if (type === "unknown") {
+        document.getElementById("assetIdInput").value = "4a7b9c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b";
+        document.getElementById("tickerInput").value = "ZDAO";
+        document.getElementById("nameInput").value = "Community Governance Token";
+      }
+      inspectAsset();
+    }
+
+    function inspectAsset() {
+      const rawId = document.getElementById("assetIdInput").value.trim().toLowerCase();
+      const ticker = document.getElementById("tickerInput").value.trim();
+      const name = document.getElementById("nameInput").value.trim();
+      const context = document.getElementById("contextSelect").value;
+
+      document.getElementById("idLenBadge").textContent = `${rawId.length} / 64 hex`;
+
+      const isHex64 = /^[0-9a-f]{64}$/.test(rawId);
+      const chkHex = document.getElementById("chkHex");
+      if (isHex64) {
+        chkHex.className = "tag-ok";
+        chkHex.textContent = "PASS (Valid 64-hex ID)";
+      } else {
+        chkHex.className = "tag-bad";
+        chkHex.textContent = "INVALID (Must be 64 hex chars)";
+      }
+
+      // Check Unicode / Homograph Spoofing
+      const hasNonAscii = /[^\x20-\x7E]/.test(ticker + name);
+      const upperTicker = ticker.toUpperCase();
+      const known = isHex64 ? KNOWN_ASSETS[rawId] : null;
+
+      const chkSpoof = document.getElementById("chkSpoof");
+      const chkReg = document.getElementById("chkReg");
+      const verdictBox = document.getElementById("verdictBox");
+      const verdictTitle = document.getElementById("verdictTitle");
+      const riskScore = document.getElementById("riskScore");
+      const verdictDesc = document.getElementById("verdictDesc");
+
+      if (!isHex64) {
+        chkReg.className = "tag-bad";
+        chkReg.textContent = "MALFORMED ID";
+        chkSpoof.className = hasNonAscii ? "tag-bad" : "tag-warn";
+        chkSpoof.textContent = hasNonAscii ? "UNICODE SPOOF DETECTED" : "UNVERIFIED";
+
+        verdictBox.className = "verdict-box verdict-danger";
+        verdictTitle.style.color = "var(--rose)";
+        verdictTitle.textContent = "INVALID ASSET IDENTIFIER";
+        riskScore.textContent = "Risk: Critical";
+        verdictDesc.textContent = "Zano Confidential Asset IDs must be exactly 64 hexadecimal characters. Do not proceed with an Ionic Swap using a truncated or malformed ID.";
+        return;
+      }
+
+      if (known) {
+        const tickerMatches = known.ticker.toLowerCase() === ticker.toLowerCase();
+        chkReg.className = "tag-ok";
+        chkReg.textContent = `VERIFIED (${known.ticker})`;
+        chkSpoof.className = tickerMatches ? "tag-ok" : "tag-warn";
+        chkSpoof.textContent = tickerMatches ? "EXACT MATCH" : `LABEL MISMATCH (Actual: ${known.ticker})`;
+
+        verdictBox.className = "verdict-box verdict-safe";
+        verdictTitle.style.color = "var(--emerald)";
+        verdictTitle.textContent = `VERIFIED: ${known.name} (${known.ticker})`;
+        riskScore.textContent = "Risk: Verified Safe";
+        verdictDesc.textContent = `${known.note} Safe to whitelist and settle via peer-to-peer Ionic Swap.`;
+        return;
+      }
+
+      // Unknown 64-hex ID: check if spoofing a major ticker
+      const isTickerCollision = PROTECTED_TICKERS.includes(upperTicker) || hasNonAscii;
+      chkReg.className = "tag-warn";
+      chkReg.textContent = "UNLISTED CUSTOM CA";
+
+      if (isTickerCollision) {
+        chkSpoof.className = "tag-bad";
+        chkSpoof.textContent = hasNonAscii ? "UNICODE HOMOGLYPH ALERT" : `IMPERSONATING ${upperTicker}`;
+
+        verdictBox.className = "verdict-box verdict-danger";
+        verdictTitle.style.color = "var(--rose)";
+        verdictTitle.textContent = "HIGH RISK: TICKER IMPERSONATION DETECTED";
+        riskScore.textContent = "Risk: High (Likely Fake)";
+        verdictDesc.textContent = `This Asset ID does NOT match official ${upperTicker} and uses suspicious or lookalike ticker characters. Reject this Ionic Swap offer and do not whitelist it.`;
+      } else {
+        chkSpoof.className = "tag-ok";
+        chkSpoof.textContent = "NO MAJOR TICKER SPOOF";
+
+        verdictBox.className = "verdict-box verdict-warn";
+        verdictTitle.style.color = "var(--amber)";
+        verdictTitle.textContent = "UNVERIFIED COMMUNITY ASSET";
+        riskScore.textContent = "Risk: Medium (Verify Issuer)";
+        verdictDesc.textContent = context === "wallet"
+          ? "Zano CAs cannot drain your wallet on transfer, but you should only whitelist this ID if you recognize the issuer's official @alias announcement."
+          : "Valid 64-hex format, but not in the core verified registry. Confirm the exact Asset ID on the issuer's official channel before completing an Ionic Swap.";
+      }
+    }
+
+    function copyReport() {
+      const id = document.getElementById("assetIdInput").value.trim();
+      const ticker = document.getElementById("tickerInput").value.trim();
+      const verdict = document.getElementById("verdictTitle").textContent;
+      const risk = document.getElementById("riskScore").textContent;
+
+      const summary = [
+        `=== ZANO ASSET GUARD AUDIT ===`,
+        `Ticker: ${ticker} | ${risk}`,
+        `Asset ID: ${id}`,
+        `Result: ${verdict}`,
+        `Verified via Zano Asset Guard (by @kml_gzl)`
+      ].join("\n");
+
+      navigator.clipboard.writeText(summary).then(() => {
+        const btn = document.getElementById("copyAuditBtn");
+        btn.textContent = "Copied Security Summary!";
+        setTimeout(() => { btn.textContent = "Copy Verification Summary"; }, 1800);
+      });
+    }
+
+    inspectAsset();
+  </script>
+</body>
+</html>
